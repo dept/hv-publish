@@ -144,11 +144,14 @@ Options:
          cloudflare: hide(ARGS.cloudflare),
          hvify: hide(ARGS.hvify),
       }, { colors: true })
-      process.exit()
+      process.exit(1)
    }
 
    await publish(ARGS)
    console.log('done.')
 }
 
-main().catch((error) => console.log('Error:', error)) 
+main().catch((error) => {
+   console.log(Color.red(`Error: ${error?.message || error}`))
+   process.exitCode = 1
+}) 
