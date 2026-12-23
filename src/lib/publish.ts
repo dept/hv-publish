@@ -68,9 +68,10 @@ async function saveToHvify(data: HvifyData) {
 		Object.assign(data, { build_repo })
 	}
 
-	const response = await fetch(`https://dept.dev/api/deploy?token=${ARGS.hvify}`, {
+	const response = await fetch('https://dept.dev/api/deploy', {
 		method: 'POST',
 		headers: {
+			'Authorization': `Bearer ${ARGS.hvify}`,
 			'Content-Type': 'application/json',
 		},
 		body: JSON.stringify(data),

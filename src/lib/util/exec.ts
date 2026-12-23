@@ -1,4 +1,5 @@
 import log from './log';
+import { hideCredentials } from './hideCredentials';
 
 export function exec(cmd: string, options: { cwd?: string } = {}): Promise<string> {
    return new Promise((resolve, reject) => {
@@ -6,7 +7,8 @@ export function exec(cmd: string, options: { cwd?: string } = {}): Promise<strin
       require('child_process').exec(cmd, options, (error: Error | null, stdout: string, stderr: string) => {
          if (error) {
             log(addSpaceToBeginning(stderr), 'red')
-            reject(error)
+            // The error contains the full command and is often logged by the caller
+            reject(new Error(hideCredentials(error.message)))
          } else {
             log(addSpaceToBeginning(stdout), 'green')
             resolve(stdout)

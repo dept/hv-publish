@@ -136,7 +136,14 @@ Options:
       ARGS.site = ARGS.netlify ? `hv-${ARGS.name}.netlify.com` : ARGS.cloudflare ? `hv-${ARGS.name}.pages.dev` : ''
    }
    if (hasInputError) {
-      console.dir(ARGS, { colors: true })
+      // Never print the tokens, only whether they are set
+      const hide = (token?: string) => token && '[hidden]'
+      console.dir({
+         ...ARGS,
+         netlify: hide(ARGS.netlify),
+         cloudflare: hide(ARGS.cloudflare),
+         hvify: hide(ARGS.hvify),
+      }, { colors: true })
       process.exit()
    }
 

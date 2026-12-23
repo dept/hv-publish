@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.0.7] - Unreleased
+
+- Send the dept.dev token in the `Authorization` header instead of the URL, so it doesn't end up in server logs
+- Don't print tokens when a required option is missing
+- Don't print the credentials of the build repository
+
 ## [3.0.6] - 2025-05-23
 
 - fix: Netlify deployment would fail when creating new sites

@@ -8,6 +8,7 @@ import * as Path from 'path';
 import syncDirectories from '../lib/syncDirectories';
 import { exec } from '../lib/util/exec';
 import log from '../lib/util/log';
+import { hideCredentials } from '../lib/util/hideCredentials';
 import { getCommitMessage } from '../lib/shared';
 import { type Provider } from '../provider/types';
 import bitbucket from '../provider/bitbucket';
@@ -147,7 +148,12 @@ save2repo --source ./build
       hasInputError = true;
    }
    if (hasInputError) {
-      console.dir(ARGS, { colors: true });
+      // Check every option: the destination is also listed under its alias `d`
+      const printable = Object.entries(ARGS).map(([key, value]) => [
+         key,
+         typeof value === 'string' ? hideCredentials(value) : value,
+      ]);
+      console.dir(Object.fromEntries(printable), { colors: true });
       process.exit();
    }
 
@@ -300,9 +306,10 @@ save2repo --source ./build
             id: hvPublishOutput.key,
             build_repo,
          };
-         const result = await fetch(`https://dept.dev/api/deploy?token=${env('HVIFY_TOKEN')}`, {
+         const result = await fetch('https://dept.dev/api/deploy', {
             method: 'PATCH',
             headers: {
+               'Authorization': `Bearer ${env('HVIFY_TOKEN')}`,
                'Content-Type': 'application/json',
             },
             body: JSON.stringify(data),
