@@ -6,6 +6,7 @@ import { getCommitMessage } from './shared'
 import deployToNetlify from './publish/netlify'
 import deployToCloudflare from './publish/cloudflare'
 import { gitExec } from './util/gitExec'
+import { sendToHvify } from './hvify'
 import { createDeployment, setDeploymentStatus } from '../provider/github-deployments'
 
 interface CommitAuthor {
@@ -68,15 +69,7 @@ async function saveToHvify(data: HvifyData) {
 		Object.assign(data, { build_repo })
 	}
 
-	const response = await fetch(`https://dept.dev/api/deploy?token=${ARGS.hvify}`, {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify(data),
-	})
-	const result = await response.json()
-
+	const result = await sendToHvify('POST', ARGS.hvify, data)
 
 	console.log('⬇   ⬇   ⬇   ⬇   ⬇   ⬇   ⬇   ⬇')
 	console.dir(result, { colors: true })
@@ -187,7 +180,9 @@ async function publish(args: PublishArgs) {
 					url:  ${{ steps.deploy.outputs.site_url }}
 
 		*/
-		FS.appendFileSync(process.env.GITHUB_OUTPUT!, `site_url=${deploy_url}\n`);
+		if (process.env.GITHUB_OUTPUT) {
+			FS.appendFileSync(process.env.GITHUB_OUTPUT, `site_url=${deploy_url}\n`);
+		}
 
 		try {
 
