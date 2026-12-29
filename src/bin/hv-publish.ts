@@ -74,9 +74,9 @@ Options:
    --platform <platform>       Deployment platform, either 'cloudflare' or 'netlify' (default: cloudflare)
    --commit <commit>           Commit hash (or env: BITBUCKET_COMMIT or GITHUB_SHA)
    --branch <branch>           Branch name (or env: BITBUCKET_BRANCH or GITHUB_REF_NAME)
-   --sitename <sitename>       Site name for deployment (default: generated based on project name)
-   --site <site>               Site URL for deployment (default: generated based on platform)
-   --netlify <netlify>         Netlify access token (or env: NETLIFY_ACCESS_TOKEN)
+   --sitename <sitename>       Cloudflare Pages project or Netlify site name (default: hv-<name>)
+   --site <site>               Netlify only: site ID or domain (default: <sitename>.netlify.com)
+   --netlify <netlify>         Netlify access token (or env: NETLIFY_AUTH_TOKEN)
    --cloudflare <cloudflare>   Cloudflare API token (or env: CLOUDFLARE_API_TOKEN)
    --cloudflare-account-id <cloudflare-account-id> Cloudflare account ID (or env: CLOUDFLARE_ACCOUNT_ID)
    --hvify <hvify>             HVify token (or env: HVIFY_TOKEN)
@@ -131,9 +131,13 @@ Options:
    if (!ARGS.name) {
       ARGS.name = `${ARGS.project}`
    }
+   if (ARGS.site && !ARGS.sitename && ARGS.platform === 'cloudflare') {
+      console.log(Color.red('- Missing: sitename (Cloudflare needs the project name, --site is only used for Netlify)'))
+      hasInputError = true
+   }
    if (!ARGS.site) {
-      ARGS.sitename = `hv-${ARGS.name}`
-      ARGS.site = ARGS.netlify ? `hv-${ARGS.name}.netlify.com` : ARGS.cloudflare ? `hv-${ARGS.name}.pages.dev` : ''
+      ARGS.sitename = ARGS.sitename || `hv-${ARGS.name}`
+      ARGS.site = `${ARGS.sitename}.${ARGS.platform === 'netlify' ? 'netlify.com' : 'pages.dev'}`
    }
    if (hasInputError) {
       // Never print the tokens, only whether they are set

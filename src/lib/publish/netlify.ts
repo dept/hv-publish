@@ -1,5 +1,5 @@
 import * as Color from 'ansi-colors';
-import { exec } from '../util/exec';
+import { exec, execFile } from '../util/exec';
 import * as FS from 'fs';
 
 interface DeployArgs {
@@ -38,19 +38,15 @@ async function deployToNetlify(args: DeployArgs): Promise<string> {
    try {
       // Try to deploy with the provided site parameter first
       let siteId = site;
-      let deployCommand = `npx --yes netlify-cli deploy --json --dir ${source}`;
-
-      if (siteId) {
-         deployCommand += ` --site=${siteId}`;
-      }
-
-      if (commit && commit.subject) {
-         deployCommand += ` --message="${commit.subject.replace(/"/g, "'")}"`;
-      }
+      const getDeployArgs = () => [
+         '--yes', 'netlify-cli', 'deploy', '--json', `--dir=${source}`,
+         ...(siteId ? [`--site=${siteId}`] : []),
+         ...(commit && commit.subject ? [`--message=${commit.subject}`] : []),
+      ];
 
       try {
          // Try deployment
-         const result = await exec(deployCommand);
+         const result = await execFile('npx', getDeployArgs());
          const deployOutput = JSON.parse(result);
          const deployUrl = deployOutput.deploy_url || deployOutput.url;
 
@@ -72,7 +68,7 @@ async function deployToNetlify(args: DeployArgs): Promise<string> {
             console.log(Color.cyan(`Creating new site '${sitename}'...`));
             try {
                // Create site with account-slug to avoid interactive prompt
-               const createResult = await exec(`npx --yes netlify-cli sites:create --name=${sitename} --account-slug=${accountSlug || 'dept-ch'}`);
+               const createResult = await execFile('npx', ['--yes', 'netlify-cli', 'sites:create', `--name=${sitename}`, `--account-slug=${accountSlug || 'dept-ch'}`]);
 
                // Parse the site ID from the output
                // Remove ANSI color codes before matching
@@ -112,23 +108,18 @@ async function deployToNetlify(args: DeployArgs): Promise<string> {
             // Link the project to the new site
             console.log(Color.cyan('Linking project to site...'));
             try {
-               await exec(`npx --yes netlify-cli link --id ${siteId}`);
+               await execFile('npx', ['--yes', 'netlify-cli', 'link', `--id=${siteId}`]);
             } catch (linkError: any) {
                if (linkError.message.includes('different site')) {
                   await exec('npx --yes netlify-cli unlink');
-                  await exec(`npx --yes netlify-cli link --id ${siteId}`);
+                  await execFile('npx', ['--yes', 'netlify-cli', 'link', `--id=${siteId}`]);
                } else if (!linkError.message.includes('already linked')) {
                   throw linkError;
                }
             }
 
             // Try deployment again with the new site ID
-            deployCommand = `npx --yes netlify-cli deploy --json --dir ${source} --site=${siteId}`;
-            if (commit && commit.subject) {
-               deployCommand += ` --message="${commit.subject.replace(/"/g, "'")}"`;
-            }
-
-            const retryResult = await exec(deployCommand);
+            const retryResult = await execFile('npx', getDeployArgs());
             const retryOutput = JSON.parse(retryResult);
             const retryUrl = retryOutput.deploy_url || retryOutput.url;
 

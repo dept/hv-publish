@@ -45,7 +45,9 @@ hv-publish sends the token in the `Authorization` header, and the pipeline fails
 
 ### The project on dept.dev
 
-The project is the repository name without its owner (`GITHUB_REPOSITORY` or `BITBUCKET_REPO_SLUG`). If a repository is renamed, e.g. when it moves to a client's org, pass the old name with `--project`, or deploys end up in a new, empty project. A project token only works for the project it was created for.
+The project is the repository name without its owner (`GITHUB_REPOSITORY` or `BITBUCKET_REPO_SLUG`). **It has to exist before the first deploy**: an admin creates it on https://dept.dev/admin/projects/new. Otherwise dept.dev rejects the deploy and the pipeline fails, with `Project not found` for the global token or `Not authorized` for a project token.
+
+If a repository is renamed, e.g. when it moves to a client's org, pass the old name with `--project`. A project token only works for the project it was created for.
 
 ### Example: GitHub Actions outside DEPT's org
 
@@ -61,7 +63,7 @@ jobs:
     steps:
       # ... build to ./build
       - run: npm install --global @hv/publish
-      - run: hv-publish --project <dept.dev project> --sitename <pages project> --site <pages project>.pages.dev
+      - run: hv-publish --project <dept.dev project> --sitename <pages project>
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
@@ -69,7 +71,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-By default the Cloudflare Pages project is `hv-<name>` (`--name`, which defaults to the project). To use another one, pass both `--sitename` and `--site`: with only one of them, the default is used or the upload fails. hv-publish creates the Pages project on the first deploy.
+By default the Cloudflare Pages project is `hv-<name>` (`--name`, which defaults to the project). To use another one, pass `--sitename`. hv-publish creates the Pages project on the first deploy. `--site` is only for Netlify.
 
 Pages names are unique across all of Cloudflare. If the name is still used, e.g. by the same site in DEPT's account, Cloudflare gives the new project a different `*.pages.dev` address. Deploys still work, but choose a new name to keep the addresses predictable.
 
