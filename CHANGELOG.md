@@ -1,7 +1,13 @@
 # Changelog
 
+## [3.1.1] - 2026-12-29
+
+- add `prepublishOnly` script which builds project when published to npm
+
+
 ## [3.1.0] - 2026-12-29
 
+- ***This build is broken, DO NOT USE THIS***
 - **Changed behaviour:** `hv-publish` now exits with an error, so the pipeline fails, if dept.dev rejects the deploy, the upload fails or a required option is missing
 - **Changed behaviour:** `save2repo` now exits with an error if dept.dev rejects the update
 - Send the dept.dev token in the `Authorization` header instead of the URL, so it doesn't end up in server logs
