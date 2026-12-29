@@ -1,4 +1,4 @@
-import { exec } from '../util/exec'
+import { execFile } from '../util/exec'
 import Color from 'ansi-colors'
 
 interface CloudflareDeploymentArgs {
@@ -32,19 +32,19 @@ async function deployToCloudflare(args: CloudflareDeploymentArgs): Promise<strin
 
    async function performDeploy() {
       console.log(Color.cyan('Deploying files...'))
-      let deployCommand = `npx --yes wrangler pages deploy ${source} --project-name ${cfSitename}`
+      const deployArgs = ['--yes', 'wrangler', 'pages', 'deploy', source, `--project-name=${cfSitename}`]
 
       if (branch !== 'main' && branch !== 'master') {
-         deployCommand += ` --branch=${branch}`
+         deployArgs.push(`--branch=${branch}`)
       } else {
-         deployCommand += ` --branch=main`
+         deployArgs.push('--branch=main')
       }
 
       if (commit) {
-         deployCommand += ` --commit-message="${commit.subject}" --commit-hash="${commit.hash}"`
+         deployArgs.push(`--commit-message=${commit.subject}`, `--commit-hash=${commit.hash}`)
       }
 
-      const result = await exec(deployCommand)
+      const result = await execFile('npx', deployArgs)
 
       // Extract the deployment URL from wrangler output
       const urlMatch = result.match(/https:\/\/[^\s]+\.pages\.dev/)
@@ -61,10 +61,15 @@ async function deployToCloudflare(args: CloudflareDeploymentArgs): Promise<strin
       // Try to deploy directly first
       return await performDeploy()
 
-   } catch (error: any) {
-      // If deployment failed because project doesn't exist, create it and try again
-      console.log(Color.cyan('Project not found. Creating new project...'))
-      await exec(`npx --yes wrangler pages project create ${cfSitename} --production-branch=main`)
+   } catch (deployError: any) {
+      // The project may not exist yet: try to create it, then deploy again
+      console.log(Color.cyan('Deploy failed. Trying to create the project, in case it does not exist yet...'))
+      try {
+         await execFile('npx', ['--yes', 'wrangler', 'pages', 'project', 'create', cfSitename, '--production-branch=main'])
+      } catch (createError) {
+         // Usually because the project exists, so report why the deploy failed
+         throw deployError
+      }
 
       // Retry the deployment
       return await performDeploy()

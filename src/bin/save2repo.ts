@@ -134,7 +134,7 @@ save2repo --source ./build
 
     Prints this help.
 `);
-      hasInputError = true;
+      process.exit();
    }
    if (!ARGS.source) {
       log('- Missing: source', 'red');
@@ -155,7 +155,7 @@ save2repo --source ./build
          typeof value === 'string' ? hideCredentials(value) : value,
       ]);
       console.dir(Object.fromEntries(printable), { colors: true });
-      process.exit();
+      process.exit(1);
    }
 
    let repoUrl = ARGS.destination;
@@ -343,4 +343,7 @@ async function gitExec(args: string[], options: { cwd?: string } = {}) {
 
 
 // Call the main function
-main().catch((error) => log(`Error: ${error}`, 'red'));
+main().catch((error) => {
+   log(`Error: ${error?.message || error}`, 'red');
+   process.exitCode = 1;
+});
