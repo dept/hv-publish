@@ -1,6 +1,6 @@
 # Changelog
 
-## [3.0.7] - Unreleased
+## [3.1.0] - 2026-12-29
 
 - **Changed behaviour:** `hv-publish` now exits with an error, so the pipeline fails, if dept.dev rejects the deploy, the upload fails or a required option is missing
 - **Changed behaviour:** `save2repo` now exits with an error if dept.dev rejects the update
