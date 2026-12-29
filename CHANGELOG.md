@@ -6,7 +6,6 @@
 - **Changed behaviour:** `save2repo` now exits with an error, so the pipeline fails, if anything goes wrong, e.g. if it can't push to the build repository or a required option is missing
 - **Changed behaviour:** `--sitename` now also works without `--site`. It used to be ignored, and the site went to `hv-<name>`
 - If an upload to Cloudflare fails, show the reason instead of an error about creating the project
-## [3.1.1] - 2026-12-29
 - add `prepublishOnly` script which builds project when published to npm
 
 
