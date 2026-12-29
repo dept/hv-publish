@@ -46,6 +46,11 @@ async function main() {
          help: null,
       },
       parseArgs(process.argv, {
+         // Keep these as text: minimist would turn `--sitename 2025` into a number
+         string: [
+            'netlify', 'cloudflare', 'cloudflareAccountId', 'hvify',
+            'commit', 'branch', 'source', 'project', 'name', 'site', 'sitename',
+         ],
          alias: {
             s: 'source',
             n: 'name',
