@@ -8,6 +8,8 @@ import * as Path from 'path';
 import syncDirectories from '../lib/syncDirectories';
 import { exec } from '../lib/util/exec';
 import log from '../lib/util/log';
+import { hideCredentials } from '../lib/util/hideCredentials';
+import { sendToHvify } from '../lib/hvify';
 import { getCommitMessage } from '../lib/shared';
 import { type Provider } from '../provider/types';
 import bitbucket from '../provider/bitbucket';
@@ -147,7 +149,12 @@ save2repo --source ./build
       hasInputError = true;
    }
    if (hasInputError) {
-      console.dir(ARGS, { colors: true });
+      // Check every option: the destination is also listed under its alias `d`
+      const printable = Object.entries(ARGS).map(([key, value]) => [
+         key,
+         typeof value === 'string' ? hideCredentials(value) : value,
+      ]);
+      console.dir(Object.fromEntries(printable), { colors: true });
       process.exit();
    }
 
@@ -300,19 +307,17 @@ save2repo --source ./build
             id: hvPublishOutput.key,
             build_repo,
          };
-         const result = await fetch(`https://dept.dev/api/deploy?token=${env('HVIFY_TOKEN')}`, {
-            method: 'PATCH',
-            headers: {
-               'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(data),
-         }).then(res => res.json())
-
-
          console.log('- sent: ');
          console.dir(data, { colors: true });
-         console.log('- receive: ');
-         console.dir(result, { colors: true });
+         try {
+            const result = await sendToHvify('PATCH', env('HVIFY_TOKEN'), data);
+            console.log('- receive: ');
+            console.dir(result, { colors: true });
+         } catch (error: any) {
+            // Finish the cleanup below, but let the pipeline fail
+            log(`Error: ${error.message}`, 'red');
+            process.exitCode = 1;
+         }
          await exec(`rm -rf ${repoDir}`);
       } else {
          console.log('Saving .save2repo.json for potential hv-publish followup');
@@ -323,7 +328,9 @@ save2repo --source ./build
    }
 
    await save2repo();
-   log('✅  save2repo!');
+   if (!process.exitCode) {
+      log('✅  save2repo!');
+   }
 }
 
 
